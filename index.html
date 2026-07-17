@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>모시고 — 온보딩</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ── 시안 1 (기본): 코랄 + 민트 ── */
+    --primary:   #FF6B6B;
+    --secondary: #4ECDC4;
+    --primary-light: #FFE8E8;
+    --secondary-light: #E0F7F5;
+    --deep:   #1A1A2E;
+    --muted:  #9A9AB0;
+    --sand:   #EEEEF5;
+    --warm-brown: #3D3D5C;
+    --terracotta: var(--primary);
+    --sage:       var(--secondary);
+    --cream:  #FFFFFF;
+    --white:  #FFFFFF;
+    --must:   var(--primary);
+    --radius: 20px;
+  }
+
+  /* ── 5가지 시안 팔레트 ── */
+  .theme-1 { --primary:#FF6B6B; --secondary:#4ECDC4; --primary-light:#FFE8E8; --secondary-light:#E0F7F5; --deep:#1A1A2E; --muted:#9A9AB0; --sand:#EEEEF5; --warm-brown:#3D3D5C; }
+  .theme-2 { --primary:#6C63FF; --secondary:#FF9F43; --primary-light:#EDEAFF; --secondary-light:#FFF3E0; --deep:#1C1C3A; --muted:#8888AA; --sand:#EEEEF5; --warm-brown:#3D3D6C; }
+  .theme-3 { --primary:#00C896; --secondary:#FF6BAE; --primary-light:#E0FBF3; --secondary-light:#FFE8F4; --deep:#0D2B24; --muted:#7A9E90; --sand:#E8F5F1; --warm-brown:#1A4A3A; }
+  .theme-4 { --primary:#F7455D; --secondary:#3B82F6; --primary-light:#FEE8EB; --secondary-light:#EBF2FF; --deep:#1A1A2E; --muted:#9A9AB0; --sand:#EEF2FF; --warm-brown:#2D3561; }
+  .theme-5 { --primary:#FF8C42; --secondary:#5C67F2; --primary-light:#FFF0E6; --secondary-light:#EEEEFF; --deep:#1E1B3A; --muted:#9090B0; --sand:#F0F0FA; --warm-brown:#2E2B5A; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #fff;
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .app {
+    width: 390px;
+    min-height: 844px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 56px 28px 40px;
+    opacity: 0;
+    transform: translateX(40px);
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(.4,0,.2,1), transform 0.45s cubic-bezier(.4,0,.2,1);
+  }
+  .screen.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+  .screen.exit {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 40px;
+  }
+  .progress-dot {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--sand);
+    flex: 1;
+    transition: background 0.3s;
+  }
+  .progress-dot.done { background: var(--terracotta); }
+
+  /* ── TYPOGRAPHY ── */
+  .screen-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 14px;
+  }
+  .screen-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--deep);
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+  .screen-sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+
+  /* ── KEYWORDS ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+  .section-label:first-of-type { margin-top: 0; }
+
+  .keyword-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 4px;
+  }
+
+  .keyword {
+    padding: 9px 16px;
+    border-radius: 100px;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--sand);
+    background: var(--white);
+    color: var(--warm-brown);
+    transition: all 0.2s;
+    user-select: none;
+    position: relative;
+  }
+  .keyword:hover { border-color: var(--terracotta); }
+  .keyword.selected {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: white;
+  }
+  .keyword.selected-soft {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: white;
+  }
+  /* must badge */
+  .keyword.selected::after {
+    content: '꼭';
+    position: absolute;
+    top: -7px; right: -7px;
+    background: var(--deep);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 20px;
+    letter-spacing: 0;
+  }
+  .keyword.selected-soft::after {
+    content: '좋음';
+    position: absolute;
+    top: -7px; right: -7px;
+    background: var(--sage);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 20px;
+    letter-spacing: 0;
+    filter: brightness(0.85);
+  }
+
+  .tap-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    margin-bottom: 20px;
+  }
+  .tap-hint span {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .tap-hint span.soft {
+    background: var(--sage);
+  }
+
+  /* ── NAME INPUT ── */
+  .filter-name-wrap {
+    margin-top: 12px;
+  }
+  .filter-name-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--warm-brown);
+    margin-bottom: 10px;
+  }
+  .filter-name-input {
+    width: 100%;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1.5px solid var(--sand);
+    background: var(--white);
+    font-size: 16px;
+    font-family: 'Nunito', sans-serif;
+    color: var(--deep);
+    outline: none;
+    transition: border 0.2s;
+  }
+  .filter-name-input:focus { border-color: var(--terracotta); }
+  .filter-name-input::placeholder { color: #C9BDB4; }
+
+  .selected-preview {
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--sand);
+  }
+  .preview-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .preview-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .preview-tag {
+    padding: 5px 11px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .preview-tag.must { background: var(--primary-light); color: var(--primary); }
+  .preview-tag.soft { background: var(--secondary-light); color: var(--secondary); }
+
+  /* ── BUTTON ── */
+  .btn-primary {
+    margin-top: auto;
+    padding: 17px;
+    background: var(--terracotta);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:hover { filter: brightness(0.88); }
+  .btn-primary:disabled { background: var(--sand); color: var(--muted); cursor: default; }
+
+  /* ── BOTTOM SHEET ── */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(44,24,16,0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 10;
+  }
+  .sheet-backdrop.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .bottom-sheet {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 0 24px 36px;
+    z-index: 11;
+    transform: translateY(100%);
+    transition: transform 0.38s cubic-bezier(.32,1.1,.6,1);
+    max-height: 88%;
+    display: flex;
+    flex-direction: column;
+  }
+  .bottom-sheet.open { transform: translateY(0); }
+
+  .sheet-handle {
+    width: 40px; height: 4px;
+    background: var(--sand);
+    border-radius: 2px;
+    margin: 14px auto 20px;
+    flex-shrink: 0;
+  }
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  .sheet-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--deep);
+  }
+  .sheet-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--sand);
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--warm-brown);
+  }
+  .sheet-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+  .sheet-name-input {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--sand);
+    background: var(--white);
+    font-size: 14px;
+    font-family: 'Nunito', sans-serif;
+    color: var(--deep);
+    outline: none;
+    transition: border 0.2s;
+  }
+  .sheet-name-input:focus { border-color: var(--terracotta); }
+  .sheet-tap-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .sheet-tap-hint span {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .sheet-tap-hint span.soft { background: var(--sage); }
+  .sheet-scroll {
+    overflow-y: auto;
+    flex: 1;
+    scrollbar-width: none;
+  }
+  .sheet-scroll::-webkit-scrollbar { display: none; }
+  .sheet-apply {
+    margin-top: 18px;
+    padding: 15px;
+    background: var(--terracotta);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    width: 100%;
+    font-family: 'Nunito', sans-serif;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .sheet-apply:hover { filter: brightness(0.88); }
+
+  /* ── HOME FEED ── */
+  .feed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+  .feed-logo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--deep);
+  }
+  .feed-logo span { color: var(--terracotta); }
+  .feed-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--sand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .active-filter-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 20px;
+    margin-top: 12px;
+  }
+  .active-filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    padding: 7px 14px;
+    border-radius: 100px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .filter-chip.must {
+    background: var(--terracotta);
+    color: white;
+  }
+  .filter-chip.soft {
+    background: var(--sage);
+    color: white;
+  }
+  .filter-chip.name {
+    background: var(--deep);
+    color: white;
+  }
+  .filter-chip.must, .filter-chip.soft {
+    transition: opacity 0.15s;
+  }
+  .filter-chip.must:hover, .filter-chip.soft:hover { opacity: 0.75; }
+
+  .feed-cards {
+    display: block;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    scrollbar-width: none;
+    padding: 4px 4px 90px;
+    margin: 0 -4px;
+  }
+  .feed-cards .place-card {
+    margin-bottom: 16px;
+  }
+  .feed-cards::-webkit-scrollbar { display: none; }
+  #screen-feed { padding-bottom: 0; }
+
+  .place-card {
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 0 20px rgba(0,0,0,0.07);
+    flex-shrink: 0;
+    height: auto;
+  }
+  .place-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+  .place-img.rest { background: linear-gradient(135deg, var(--primary-light), var(--sand)); }
+  .place-img.cafe { background: linear-gradient(135deg, var(--secondary-light), var(--sand)); }
+  .place-img.park { background: linear-gradient(135deg, var(--sand), var(--secondary-light)); }
+
+  .place-body { padding: 16px; }
+  .place-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+  .place-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--deep);
+  }
+  .place-score {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--must);
+  }
+  .place-addr {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .match-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .match-tag {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+  .match-tag.hit { background: var(--primary-light); color: var(--primary); }
+  .match-tag.hit-soft { background: var(--secondary-light); color: var(--secondary); }
+  .match-tag.miss { background: #F2F0EE; color: #B0A49A; text-decoration: line-through; }
+
+  .partial-notice {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--sand);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .partial-notice strong { color: var(--terracotta); }
+
+  .place-review {
+    font-size: 13px;
+    color: #7A6E68;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    border-left: 2.5px solid var(--sand);
+    padding-left: 10px;
+  }
+  .review-author {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .review-author-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--sand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  /* ── WELCOME ── */
+  #screen-welcome {
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .welcome-emoji {
+    font-size: 52px;
+    margin-bottom: 28px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .welcome-sub-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn-secondary {
+    padding: 14px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1.5px solid var(--sand);
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .btn-secondary:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+  /* ── SUCCESS ── */
+  .success-anim {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    margin-bottom: 24px;
+    animation: popIn 0.5s cubic-bezier(.36,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* ── GNB ── */
+  .gnb {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 72px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(0,0,0,0.06);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding-top: 10px;
+    z-index: 5;
+  }
+  .gnb-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0 12px;
+    transition: opacity 0.15s;
+  }
+  .gnb-item:active { opacity: 0.6; }
+  .gnb-icon {
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    position: relative;
+  }
+  .gnb-icon.active-dot::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .gnb-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--muted);
+  }
+  .gnb-item.active .gnb-label { color: var(--primary); }
+  .gnb-item.active .gnb-icon { filter: none; }
+
+
+  /* ── DETAIL SCREEN ── */
+  #screen-detail, #screen-mypage {
+    padding: 0;
+  }
+  .detail-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 52px 20px 14px;
+    background: #fff;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .back-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--sand);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--deep);
+    transition: filter 0.15s;
+  }
+  .back-btn:hover { filter: brightness(0.92); }
+  .detail-topbar-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--deep);
+  }
+  .detail-scroll {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    scrollbar-width: none;
+    padding-bottom: 32px;
+  }
+  .detail-scroll::-webkit-scrollbar { display: none; }
+
+  .detail-hero {
+    width: 100%;
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 72px;
+  }
+  .detail-hero.rest { background: linear-gradient(135deg, var(--primary-light), var(--sand)); }
+  .detail-hero.cafe { background: linear-gradient(135deg, var(--secondary-light), var(--sand)); }
+
+  .detail-body { padding: 20px 24px; }
+
+  .detail-category {
+    display: inline-block;
+    font-size: 11px; font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 4px 10px; border-radius: 100px;
+    margin-bottom: 10px;
+  }
+  .detail-name {
+    font-size: 24px; font-weight: 800;
+    color: var(--deep); margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .detail-score-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .detail-score {
+    font-size: 15px; font-weight: 800; color: #F5A623;
+  }
+  .detail-review-count {
+    font-size: 13px; color: var(--muted);
+  }
+
+  .detail-info-box {
+    background: var(--sand);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .detail-info-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: var(--warm-brown);
+  }
+  .detail-info-icon { flex-shrink: 0; width: 18px; text-align: center; }
+
+  .detail-desc {
+    font-size: 14px; color: var(--warm-brown);
+    line-height: 1.7; margin-bottom: 24px;
+  }
+
+  .detail-section-title {
+    font-size: 13px; font-weight: 800;
+    color: var(--deep);
+    letter-spacing: 0.3px;
+    margin-bottom: 12px;
+  }
+
+  .tag-cloud {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 24px;
+  }
+  .tag-cloud-item {
+    padding: 6px 13px;
+    border-radius: 100px;
+    font-size: 12.5px; font-weight: 700;
+    background: var(--sand); color: var(--warm-brown);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .tag-cloud-item .tag-count {
+    font-size: 10px; font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 1px 6px; border-radius: 100px;
+  }
+
+  .review-card {
+    background: var(--sand);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .review-card-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .review-card-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #fff; display: flex; align-items: center;
+    justify-content: center; font-size: 16px;
+    flex-shrink: 0;
+  }
+  .review-card-meta { flex: 1; }
+  .review-card-author {
+    font-size: 13px; font-weight: 800; color: var(--deep);
+  }
+  .review-card-date {
+    font-size: 11px; color: var(--muted);
+  }
+  .review-card-text {
+    font-size: 13.5px; color: var(--warm-brown);
+    line-height: 1.65; margin-bottom: 10px;
+  }
+  .review-card-tags {
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .review-card-tag {
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 100px;
+    background: var(--primary-light); color: var(--primary);
+  }
+
+  /* ── MYPAGE ── */
+  .mypage-scroll {
+    overflow-y: auto; flex: 1; min-height: 0;
+    scrollbar-width: none; padding: 16px 24px 0;
+  }
+  .mypage-scroll::-webkit-scrollbar { display: none; }
+
+  .my-profile {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0 20px;
+    border-bottom: 1px solid var(--sand);
+    margin-bottom: 20px;
+  }
+  .my-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--sand);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .my-name {
+    font-size: 17px; font-weight: 800; color: var(--deep);
+    margin-bottom: 3px;
+  }
+  .my-sub { font-size: 12px; color: var(--muted); }
+
+  /* ── CALENDAR ── */
+  .cal-section {
+    background: var(--sand);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .cal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cal-month { font-size: 15px; font-weight: 800; color: var(--deep); }
+  .cal-nav {
+    font-size: 18px; color: var(--muted); cursor: pointer;
+    width: 28px; text-align: center; line-height: 28px;
+  }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-dow {
+    font-size: 10px; font-weight: 800; color: var(--muted);
+    text-align: center; padding: 4px 0;
+  }
+  .cal-day {
+    font-size: 12px; font-weight: 600; color: var(--warm-brown);
+    text-align: center; padding: 6px 0;
+    border-radius: 8px; cursor: default;
+    position: relative;
+  }
+  .cal-day.visited {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .cal-day.visited:hover { filter: brightness(0.9); }
+
+  .my-section-title {
+    font-size: 14px; font-weight: 800; color: var(--deep);
+    margin-bottom: 12px;
+  }
+  .my-section-title span {
+    display: inline-block;
+    background: var(--primary); color: #fff;
+    font-size: 11px; font-weight: 800;
+    padding: 1px 7px; border-radius: 100px;
+    margin-left: 4px; vertical-align: middle;
+  }
+  .my-visit-list { display: flex; flex-direction: column; gap: 10px; }
+  .my-visit-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--sand); border-radius: 14px; padding: 14px;
+  }
+  .my-visit-emoji {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: #fff; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .my-visit-info { flex: 1; }
+  .my-visit-name { font-size: 14px; font-weight: 800; color: var(--deep); margin-bottom: 2px; }
+  .my-visit-date { font-size: 11px; color: var(--muted); }
+  .my-visit-score { font-size: 13px; font-weight: 700; color: #F5A623; flex-shrink: 0; }
+
+</style>
+</head>
+<body>
+<div class="app theme-1" id="app">
+
+  <!-- ─── SCREEN 0: WELCOME ─── -->
+  <div class="screen active" id="screen-welcome">
+    <span class="welcome-emoji">🌿</span>
+    <div class="screen-label">모시고</div>
+    <div class="screen-title">부모님과의<br>특별한 하루를<br>함께 찾아요</div>
+    <div class="screen-sub">다녀온 자녀들의 진짜 경험담으로<br>부모님께 딱 맞는 공간을 발견하세요.</div>
+    <div class="welcome-sub-actions">
+      <button class="btn-primary" onclick="goTo(1)">시작하기</button>
+      <button class="btn-secondary" onclick="goTo(3)">먼저 둘러보기</button>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 1: KEYWORD SELECT ─── -->
+  <div class="screen" id="screen-keywords">
+    <div class="progress-bar">
+      <div class="progress-dot done" id="p1"></div>
+      <div class="progress-dot" id="p2"></div>
+      <div class="progress-dot" id="p3"></div>
+    </div>
+    <div class="screen-label">필터 만들기 1/2</div>
+    <div class="screen-title">부모님께<br>중요한 것들을<br>골라주세요</div>
+
+    <p class="tap-hint">
+      <span></span>한 번 탭 — 꼭 필요
+      &nbsp;&nbsp;<span class="soft"></span>두 번 탭 — 있으면 좋음
+    </p>
+
+    <div style="overflow-y:auto; flex:1; scrollbar-width:none; padding-right:2px;">
+      <div class="section-label">🚶 이동 · 접근성</div>
+      <div class="keyword-grid" id="grid-move">
+        <div class="keyword" data-key="휠체어 가능">♿ 휠체어 가능</div>
+        <div class="keyword" data-key="지팡이 사용">🦯 지팡이 사용</div>
+        <div class="keyword" data-key="걷기 선호">🚶 걷기 선호</div>
+        <div class="keyword" data-key="계단 없음">🏳 계단 없음</div>
+        <div class="keyword" data-key="주차 필수">🚗 주차 필수</div>
+        <div class="keyword" data-key="대중교통 가능">🚌 대중교통 가능</div>
+      </div>
+
+      <div class="section-label">🍽 식사 · 음식</div>
+      <div class="keyword-grid" id="grid-food">
+        <div class="keyword" data-key="해물 못 드심">🚫🦐 해물 못 드심</div>
+        <div class="keyword" data-key="육류 못 드심">🚫🥩 육류 못 드심</div>
+        <div class="keyword" data-key="맵지 않게">🌶 맵지 않게</div>
+        <div class="keyword" data-key="한식 선호">🍚 한식 선호</div>
+        <div class="keyword" data-key="조용한 식사">🤫 조용한 식사</div>
+        <div class="keyword" data-key="큰 글씨 메뉴">🔡 큰 글씨 메뉴</div>
+      </div>
+
+      <div class="section-label">🏠 공간 · 환경</div>
+      <div class="keyword-grid" id="grid-space">
+        <div class="keyword" data-key="깨끗한 화장실">🚻 깨끗한 화장실</div>
+        <div class="keyword" data-key="넓은 테이블">🪑 넓은 테이블</div>
+        <div class="keyword" data-key="실내 선호">🏠 실내 선호</div>
+        <div class="keyword" data-key="야외 선호">🌳 야외 선호</div>
+        <div class="keyword" data-key="조용한 분위기">🎵 조용한 분위기</div>
+        <div class="keyword" data-key="사진 찍기 좋음">📸 사진 찍기 좋음</div>
+      </div>
+
+      <div class="section-label">🎯 성향 · 취향</div>
+      <div class="keyword-grid" id="grid-style">
+        <div class="keyword" data-key="새로운 도전 싫어함">😌 익숙한 게 좋아</div>
+        <div class="keyword" data-key="오래 앉아 계심">🪑 오래 앉아 계심</div>
+        <div class="keyword" data-key="자연 좋아하심">🌿 자연 좋아하심</div>
+        <div class="keyword" data-key="문화생활 관심">🎨 문화생활 관심</div>
+        <div class="keyword" data-key="대화 중심">💬 대화 중심</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btn-next1" onclick="goTo(2)" disabled>다음</button>
+  </div>
+
+  <!-- ─── SCREEN 2: NAMING ─── -->
+  <div class="screen" id="screen-name">
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-dot" id="p3b"></div>
+    </div>
+    <div class="screen-label">필터 만들기 2/2</div>
+    <div class="screen-title">이 필터에<br>이름을 붙여줘요</div>
+    <div class="screen-sub">저장해두면 다음에도 바로 적용돼요.</div>
+
+    <div class="filter-name-wrap">
+      <div class="filter-name-label">필터 이름</div>
+      <input class="filter-name-input" id="filter-name-input" type="text" placeholder="예: 엄마와 봄 나들이" maxlength="20">
+    </div>
+
+    <div class="selected-preview" id="preview-box" style="margin-top:20px;">
+      <div class="preview-title">선택한 조건</div>
+      <div class="preview-tags" id="preview-tags"></div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="goTo(3)">완료 — 맞춤 피드 보기 ✦</button>
+  </div>
+
+  <!-- ─── SCREEN 3: HOME FEED ─── -->
+  <div class="screen" id="screen-feed">
+    <div class="feed-header">
+      <div class="feed-logo">모<span>시</span>고</div>
+      <div class="feed-avatar">🌿</div>
+    </div>
+
+    <div class="active-filter-bar" id="filter-bar">
+      <!-- JS로 채움 -->
+    </div>
+
+    <div class="feed-cards" id="feed-cards">
+      <!-- JS로 채움 -->
+    </div>
+
+    <!-- GNB -->
+    <nav class="gnb">
+      <div class="gnb-item active">
+        <div class="gnb-icon active-dot">🏠</div>
+        <div class="gnb-label">홈</div>
+      </div>
+      <div class="gnb-item">
+        <div class="gnb-icon">🔍</div>
+        <div class="gnb-label">탐색</div>
+      </div>
+      <div class="gnb-item">
+        <div class="gnb-icon">✍️</div>
+        <div class="gnb-label">후기쓰기</div>
+      </div>
+      <div class="gnb-item">
+        <div class="gnb-icon">🔖</div>
+        <div class="gnb-label">저장</div>
+      </div>
+      <div class="gnb-item" onclick="goTo(5)">
+        <div class="gnb-icon">👤</div>
+        <div class="gnb-label">마이</div>
+      </div>
+    </nav>
+  </div>
+
+
+  <!-- ─── SCREEN 4: 장소 상세 ─── -->
+  <div class="screen" id="screen-detail">
+    <div class="detail-topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="detail-topbar-title" id="detail-topbar-title"></div>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="detail-scroll" id="detail-scroll">
+      <!-- JS로 채움 -->
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 5: 마이페이지 ─── -->
+  <div class="screen" id="screen-mypage">
+    <div class="detail-topbar">
+      <div style="width:36px;"></div>
+      <div class="detail-topbar-title">마이페이지</div>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="mypage-scroll">
+      <!-- 프로필 -->
+      <div class="my-profile">
+        <div class="my-avatar">🌿</div>
+        <div>
+          <div class="my-name">김모시고</div>
+          <div class="my-sub">후기 3개 · 저장 7곳</div>
+        </div>
+      </div>
+
+      <!-- 달력 -->
+      <div class="cal-section">
+        <div class="cal-header">
+          <span class="cal-nav">‹</span>
+          <span class="cal-month">2025년 1월</span>
+          <span class="cal-nav">›</span>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-dow">일</div><div class="cal-dow">월</div><div class="cal-dow">화</div>
+          <div class="cal-dow">수</div><div class="cal-dow">목</div><div class="cal-dow">금</div><div class="cal-dow">토</div>
+          <!-- 빈칸 (1월 1일 = 수요일, 인덱스 3) -->
+          <div></div><div></div><div></div>
+          <div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div>
+          <div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div>
+          <div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div>
+          <div class="cal-day visited" data-place="숲속 다실">12</div>
+          <div class="cal-day">13</div><div class="cal-day visited" data-place="복심 한정식">14</div>
+          <div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div>
+          <div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div>
+          <div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div>
+          <div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day visited" data-place="할머니 손맛 찻집">28</div>
+          <div class="cal-day">29</div><div class="cal-day">30</div><div class="cal-day">31</div>
+        </div>
+      </div>
+
+      <!-- 이번달 방문 -->
+      <div class="my-section-title">이번달 다녀온 곳 <span>3</span></div>
+      <div class="my-visit-list">
+        <div class="my-visit-item">
+          <div class="my-visit-emoji">☕</div>
+          <div class="my-visit-info">
+            <div class="my-visit-name">숲속 다실</div>
+            <div class="my-visit-date">1월 12일 · 엄마와 함께</div>
+          </div>
+          <div class="my-visit-score">★ 4.6</div>
+        </div>
+        <div class="my-visit-item">
+          <div class="my-visit-emoji">🍱</div>
+          <div class="my-visit-info">
+            <div class="my-visit-name">복심 한정식</div>
+            <div class="my-visit-date">1월 14일 · 부모님과 함께</div>
+          </div>
+          <div class="my-visit-score">★ 4.8</div>
+        </div>
+        <div class="my-visit-item">
+          <div class="my-visit-emoji">🫙</div>
+          <div class="my-visit-info">
+            <div class="my-visit-name">할머니 손맛 찻집</div>
+            <div class="my-visit-date">1월 28일 · 아버지와 함께</div>
+          </div>
+          <div class="my-visit-score">★ 4.8</div>
+        </div>
+      </div>
+
+      <div style="height: 80px;"></div>
+    </div>
+
+    <!-- GNB (마이페이지용) -->
+    <nav class="gnb">
+      <div class="gnb-item" onclick="goTo(3)">
+        <div class="gnb-icon">🏠</div>
+        <div class="gnb-label">홈</div>
+      </div>
+      <div class="gnb-item">
+        <div class="gnb-icon">🔍</div>
+        <div class="gnb-label">탐색</div>
+      </div>
+      <div class="gnb-item">
+        <div class="gnb-icon">✍️</div>
+        <div class="gnb-label">후기쓰기</div>
+      </div>
+      <div class="gnb-item">
+        <div class="gnb-icon">🔖</div>
+        <div class="gnb-label">저장</div>
+      </div>
+      <div class="gnb-item active">
+        <div class="gnb-icon active-dot">👤</div>
+        <div class="gnb-label">마이</div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ─── BOTTOM SHEET: 필터 편집 ─── -->
+  <div class="sheet-backdrop" id="sheet-backdrop" onclick="closeSheet()"></div>
+  <div class="bottom-sheet" id="filter-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">필터 수정</div>
+      <button class="sheet-close" onclick="closeSheet()">✕</button>
+    </div>
+
+    <div class="sheet-name-row">
+      <input class="sheet-name-input" id="sheet-name-input" placeholder="필터 이름" maxlength="20">
+    </div>
+
+    <div class="sheet-tap-hint">
+      <span></span>한 번 탭 — 꼭 필요 &nbsp;
+      <span class="soft"></span>두 번 탭 — 있으면 좋음 &nbsp;
+      세 번 탭 — 해제
+    </div>
+
+    <div class="sheet-scroll">
+      <div class="section-label">🚶 이동 · 접근성</div>
+      <div class="keyword-grid sheet-grid">
+        <div class="keyword sh-kw" data-key="휠체어 가능">♿ 휠체어 가능</div>
+        <div class="keyword sh-kw" data-key="지팡이 사용">🦯 지팡이 사용</div>
+        <div class="keyword sh-kw" data-key="걷기 선호">🚶 걷기 선호</div>
+        <div class="keyword sh-kw" data-key="계단 없음">🏳 계단 없음</div>
+        <div class="keyword sh-kw" data-key="주차 필수">🚗 주차 필수</div>
+        <div class="keyword sh-kw" data-key="대중교통 가능">🚌 대중교통 가능</div>
+      </div>
+      <div class="section-label">🍽 식사 · 음식</div>
+      <div class="keyword-grid sheet-grid">
+        <div class="keyword sh-kw" data-key="해물 못 드심">🚫🦐 해물 못 드심</div>
+        <div class="keyword sh-kw" data-key="육류 못 드심">🚫🥩 육류 못 드심</div>
+        <div class="keyword sh-kw" data-key="맵지 않게">🌶 맵지 않게</div>
+        <div class="keyword sh-kw" data-key="한식 선호">🍚 한식 선호</div>
+        <div class="keyword sh-kw" data-key="조용한 식사">🤫 조용한 식사</div>
+        <div class="keyword sh-kw" data-key="큰 글씨 메뉴">🔡 큰 글씨 메뉴</div>
+      </div>
+      <div class="section-label">🏠 공간 · 환경</div>
+      <div class="keyword-grid sheet-grid">
+        <div class="keyword sh-kw" data-key="깨끗한 화장실">🚻 깨끗한 화장실</div>
+        <div class="keyword sh-kw" data-key="넓은 테이블">🪑 넓은 테이블</div>
+        <div class="keyword sh-kw" data-key="실내 선호">🏠 실내 선호</div>
+        <div class="keyword sh-kw" data-key="야외 선호">🌳 야외 선호</div>
+        <div class="keyword sh-kw" data-key="조용한 분위기">🎵 조용한 분위기</div>
+        <div class="keyword sh-kw" data-key="사진 찍기 좋음">📸 사진 찍기 좋음</div>
+      </div>
+      <div class="section-label">🎯 성향 · 취향</div>
+      <div class="keyword-grid sheet-grid">
+        <div class="keyword sh-kw" data-key="새로운 도전 싫어함">😌 익숙한 게 좋아</div>
+        <div class="keyword sh-kw" data-key="오래 앉아 계심">🪑 오래 앉아 계심</div>
+        <div class="keyword sh-kw" data-key="자연 좋아하심">🌿 자연 좋아하심</div>
+        <div class="keyword sh-kw" data-key="문화생활 관심">🎨 문화생활 관심</div>
+        <div class="keyword sh-kw" data-key="대화 중심">💬 대화 중심</div>
+      </div>
+    </div>
+
+    <button class="sheet-apply" onclick="applySheetFilter()">적용하기</button>
+  </div>
+
+</div>
+  <!-- ─── 관리자 패널 ─── -->
+  <div id="admin-toggle" onclick="toggleAdmin()" style="
+    position:fixed; bottom:24px; right:16px; z-index:100;
+    width:44px; height:44px; border-radius:50%;
+    background:#1A1A2E; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; cursor:pointer;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    transition: transform 0.2s;
+  " title="관리자 모드">🎨</div>
+
+  <div id="admin-panel" style="
+    position:fixed; bottom:80px; right:16px; z-index:99;
+    background:#fff; border-radius:20px;
+    padding:20px; width:240px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    font-family: 'Nunito', sans-serif;
+    display:none;
+    border: 1px solid #EEEEF5;
+  ">
+    <div style="font-size:13px; font-weight:800; color:#1A1A2E; margin-bottom:14px; letter-spacing:0.5px;">🎨 컬러 시안</div>
+    <div style="display:flex; flex-direction:column; gap:8px;" id="theme-btns">
+      <button onclick="setTheme(1,'#FF6B6B','#4ECDC4')" class="tbtn" id="tbtn-1">① 코랄 + 민트</button>
+      <button onclick="setTheme(2,'#6C63FF','#FF9F43')" class="tbtn" id="tbtn-2">② 퍼플 + 오렌지</button>
+      <button onclick="setTheme(3,'#00C896','#FF6BAE')" class="tbtn" id="tbtn-3">③ 그린 + 핑크</button>
+      <button onclick="setTheme(4,'#F7455D','#3B82F6')" class="tbtn" id="tbtn-4">④ 레드 + 블루</button>
+      <button onclick="setTheme(5,'#FF8C42','#5C67F2')" class="tbtn" id="tbtn-5">⑤ 오렌지 + 인디고</button>
+    </div>
+    <div style="margin-top:16px; border-top:1px solid #EEEEF5; padding-top:14px;">
+      <div style="font-size:11px; font-weight:700; color:#9A9AB0; margin-bottom:10px; letter-spacing:0.5px;">직접 지정</div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+        <label style="font-size:12px; color:#3D3D5C; font-weight:600; width:60px;">포인트</label>
+        <input type="color" id="cp-primary" value="#FF6B6B" oninput="applyCustom()" style="width:36px;height:28px;border:none;border-radius:8px;cursor:pointer;padding:2px;">
+        <span id="cp-primary-val" style="font-size:11px;color:#9A9AB0;">#FF6B6B</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label style="font-size:12px; color:#3D3D5C; font-weight:600; width:60px;">세컨드</label>
+        <input type="color" id="cp-secondary" value="#4ECDC4" oninput="applyCustom()" style="width:36px;height:28px;border:none;border-radius:8px;cursor:pointer;padding:2px;">
+        <span id="cp-secondary-val" style="font-size:11px;color:#9A9AB0;">#4ECDC4</span>
+      </div>
+    </div>
+  </div>
+
+
+
+<script>
+// ── STATE ──
+const state = {
+  keywords: {}, // key → 'must' | 'soft'
+  filterName: '',
+};
+
+// ── KEYWORD TOGGLE (온보딩 전용) ──
+document.querySelectorAll('.keyword:not(.sh-kw)').forEach(el => {
+  el.addEventListener('click', () => {
+    const key = el.dataset.key;
+    const cur = state.keywords[key];
+    if (!cur) {
+      state.keywords[key] = 'must';
+      el.classList.add('selected');
+    } else if (cur === 'must') {
+      state.keywords[key] = 'soft';
+      el.classList.remove('selected');
+      el.classList.add('selected-soft');
+    } else {
+      delete state.keywords[key];
+      el.classList.remove('selected', 'selected-soft');
+    }
+    updateNext1();
+  });
+});
+
+function updateNext1() {
+  const hasAny = Object.keys(state.keywords).length > 0;
+  document.getElementById('btn-next1').disabled = !hasAny;
+}
+
+// ── SCREEN NAV ──
+let currentScreen = 0;
+const screenIds = ['screen-welcome','screen-keywords','screen-name','screen-feed','screen-detail','screen-mypage'];
+
+function goTo(idx, data) {
+  const cur = document.getElementById(screenIds[currentScreen]);
+  cur.classList.add('exit');
+  setTimeout(() => { cur.classList.remove('active','exit'); }, 450);
+
+  if (idx === 2) buildPreview();
+  if (idx === 3) buildFeed();
+  if (idx === 4 && data) buildDetail(data);
+  if (idx === 5) buildMypage();
+
+  setTimeout(() => {
+    const next = document.getElementById(screenIds[idx]);
+    next.classList.add('active');
+    currentScreen = idx;
+  }, 50);
+}
+
+function goBack() {
+  // detail → feed, mypage → feed
+  if (currentScreen === 4 || currentScreen === 5) goTo(3);
+}
+
+// ── PREVIEW ──
+function buildPreview() {
+  const tags = document.getElementById('preview-tags');
+  tags.innerHTML = '';
+  Object.entries(state.keywords).forEach(([k, v]) => {
+    const t = document.createElement('div');
+    t.className = `preview-tag ${v === 'must' ? 'must' : 'soft'}`;
+    t.textContent = (v === 'must' ? '꼭 ' : '') + k;
+    tags.appendChild(t);
+  });
+}
+
+// ── FEED ──
+const PLACES = [
+  {
+    id:1, emoji:'🍱', type:'rest', category:'한식',
+    name:'복심 한정식',
+    addr:'서울 은평구 진관동 123-4',
+    phone:'02-123-4567', hours:'11:00 - 21:00 (월요일 휴무)',
+    score:'4.8', reviewCount: 38,
+    desc:'50년 전통의 한정식 집. 계단 없이 평지로 진입 가능하고, 독립된 방이 마련되어 있어 어르신과 조용한 시간을 보내기 좋습니다.',
+    topTags:['계단 없음','조용한 식사','깨끗한 화장실','넓은 테이블','주차 가능','한식 선호'],
+    reviews:[
+      { author:'지은맘', emoji:'🌸', date:'2025.01.14', text:'어머니가 계단 없이 바로 들어갈 수 있어서 너무 좋아하셨어요. 방으로 안내해주셔서 오래 앉아 편하게 이야기했어요.', tags:['계단 없음','조용한 식사'] },
+      { author:'혜준이', emoji:'🎋', date:'2025.01.08', text:'아버지 팔순 잔치로 예약했어요. 직원분들이 너무 친절하고 음식 하나하나 정성스러워서 부모님이 정말 좋아하셨어요.', tags:['오래 앉아 계심','한식 선호'] },
+      { author:'민서맘', emoji:'🌺', date:'2024.12.28', text:'화장실이 넓고 깨끗해서 걱정 없이 모실 수 있었어요. 음식도 짜지 않고 부드러워서 부모님 입에 딱이었어요.', tags:['깨끗한 화장실','넓은 테이블'] },
+    ],
+    tags:['깨끗한 화장실','계단 없음','조용한 식사','넓은 테이블','한식 선호','오래 앉아 계심','주차 가능'],
+  },
+  {
+    id:2, emoji:'☕', type:'cafe', category:'카페',
+    name:'숲속 다실',
+    addr:'경기 고양시 덕양구 오금동 45-2',
+    phone:'031-234-5678', hours:'10:00 - 20:00 (연중무휴)',
+    score:'4.6', reviewCount: 22,
+    desc:'수목원 옆에 자리한 전통 찻집. 넓은 야외 정원과 충분한 주차 공간이 마련되어 있고, 화장실이 깔끔해 어르신과 여유로운 오후를 보내기 좋습니다.',
+    topTags:['주차 가능','깨끗한 화장실','야외 선호','사진 찍기 좋음','자연 좋아하심','조용한 분위기'],
+    reviews:[
+      { author:'민준아빠', emoji:'🍃', date:'2025.01.11', text:'야외 정원이 정말 예뻐서 사진도 많이 찍었어요. 주차도 넉넉하고 화장실이 정말 깔끔해서 엄마가 좋아하셨어요.', tags:['주차 가능','깨끗한 화장실'] },
+      { author:'소윤이', emoji:'🌼', date:'2025.01.03', text:'어머니랑 둘이서 조용히 차 한잔 하기 딱 좋은 곳이에요. 직원분이 어머니 짐도 들어주셨어요.', tags:['조용한 분위기','자연 좋아하심'] },
+    ],
+    tags:['주차 필수','깨끗한 화장실','야외 선호','사진 찍기 좋음','자연 좋아하심'],
+  },
+  {
+    id:3, emoji:'🥘', type:'rest', category:'한식',
+    name:'진미 곰탕',
+    addr:'서울 종로구 인사동길 34-1',
+    phone:'02-345-6789', hours:'09:00 - 21:00 (연중무휴)',
+    score:'4.7', reviewCount: 61,
+    desc:'60년 역사의 사골 곰탕 전문점. 부드럽고 담백한 국물이 치아가 약하신 어르신들에게도 좋습니다. 1층 단일 구조로 이동이 편리해요.',
+    topTags:['계단 없음','부드러운 음식','조용한 식사','한식 선호','깨끗한 화장실','오래 앉아 계심'],
+    reviews:[
+      { author:'태영맘', emoji:'🍵', date:'2025.01.17', text:'틀니 하시는 아버지도 편하게 드실 수 있는 곳이에요. 국물이 너무 담백하고 맛있어서 두 그릇 드셨어요.', tags:['부드러운 음식','한식 선호'] },
+      { author:'나현이', emoji:'🌙', date:'2025.01.09', text:'1층이라 계단 걱정 없이 모실 수 있었고, 자리도 넓어서 짐 놓기도 편했어요.', tags:['계단 없음','넓은 테이블'] },
+    ],
+    tags:['계단 없음','부드러운 음식','조용한 식사','한식 선호','깨끗한 화장실','오래 앉아 계심'],
+  },
+  {
+    id:4, emoji:'🫖', type:'cafe', category:'카페/베이커리',
+    name:'온기 베이커리',
+    addr:'서울 마포구 연남동 567-8',
+    phone:'02-456-7890', hours:'08:00 - 21:00 (화요일 휴무)',
+    score:'4.5', reviewCount: 17,
+    desc:'연남동 골목 안에 자리한 소박한 베이커리 카페. 당일 구운 식빵과 단과자, 식사빵이 주력 메뉴예요. 어르신들이 좋아하시는 팥빵과 크림빵도 항상 준비되어 있어요.',
+    topTags:['조용한 분위기','대중교통 가능','깨끗한 화장실','오래 앉아 계심','사진 찍기 좋음'],
+    reviews:[
+      { author:'지수아빠', emoji:'🥐', date:'2025.01.15', text:'어머니가 팥빵을 좋아하셔서 왔는데 대박 맛있어요. 조용하고 아늑해서 오래 앉아 이야기하기 좋았어요.', tags:['조용한 분위기','오래 앉아 계심'] },
+    ],
+    tags:['조용한 분위기','대중교통 가능','깨끗한 화장실','오래 앉아 계심','사진 찍기 좋음'],
+  },
+  {
+    id:5, emoji:'🍜', type:'rest', category:'일식',
+    name:'하나 우동',
+    addr:'서울 서초구 방배동 89-3',
+    phone:'02-567-8901', hours:'11:30 - 21:00 (일요일 휴무)',
+    score:'4.6', reviewCount: 44,
+    desc:'부드러운 면발이 특징인 우동 전문점. 소금기가 적은 담백한 육수로 식단 조절 중인 분들도 즐겨 찾습니다. 주차 공간 완비.',
+    topTags:['맵지 않게','부드러운 음식','주차 가능','계단 없음','넓은 테이블'],
+    reviews:[
+      { author:'은정맘', emoji:'🍥', date:'2025.01.12', text:'고혈압이신 아버지 모시고 갔는데 짜지 않아서 좋으셨대요. 면도 부드럽고 국물도 깔끔해서 자주 갈 것 같아요.', tags:['맵지 않게','부드러운 음식'] },
+      { author:'현우형', emoji:'🎐', date:'2025.01.05', text:'주차가 넓어서 좋고, 가게 안이 조용해서 대화하기 편해요. 부모님이랑 자주 오는 단골 맛집이에요.', tags:['주차 가능','조용한 식사'] },
+    ],
+    tags:['맵지 않게','부드러운 음식','주차 가능','계단 없음','넓은 테이블','조용한 식사'],
+  },
+  {
+    id:6, emoji:'🧁', type:'cafe', category:'카페',
+    name:'뜨락 카페',
+    addr:'경기 남양주시 조안면 북한강길 101',
+    phone:'031-678-9012', hours:'10:00 - 19:00 (수요일 휴무)',
+    score:'4.9', reviewCount: 53,
+    desc:'북한강이 내려다보이는 전망 카페. 넓은 야외 테라스와 실내 좌석 모두 강 뷰를 즐길 수 있어요. 주차 공간이 넉넉하고 경사 없이 진입 가능합니다.',
+    topTags:['주차 가능','야외 선호','사진 찍기 좋음','자연 좋아하심','계단 없음','넓은 테이블'],
+    reviews:[
+      { author:'준혁이', emoji:'🌊', date:'2025.01.18', text:'부모님이 강 보면서 커피 마시는 걸 너무 좋아하셨어요. 주차도 넓고 계단 없어서 모시기 편했어요.', tags:['주차 가능','계단 없음'] },
+      { author:'아름맘', emoji:'🌅', date:'2025.01.10', text:'엄마가 강 뷰에 완전 반하셔서 사진을 엄청 찍었어요. 테이블도 넓어서 짐 놓기 편하고 음료도 맛있었어요.', tags:['사진 찍기 좋음','넓은 테이블'] },
+      { author:'도현이', emoji:'🌌', date:'2024.12.30', text:'겨울인데도 실내가 따뜻하고 뷰가 너무 예뻐요. 부모님 생신 기념으로 갔는데 정말 만족스러웠어요.', tags:['자연 좋아하심','오래 앉아 계심'] },
+    ],
+    tags:['주차 가능','야외 선호','사진 찍기 좋음','자연 좋아하심','계단 없음','넓은 테이블','오래 앉아 계심'],
+  },
+  {
+    id:7, emoji:'🥩', type:'rest', category:'한식',
+    name:'참솔 한우',
+    addr:'서울 강남구 논현동 234-5',
+    phone:'02-789-0123', hours:'11:30 - 22:00 (연중무휴)',
+    score:'4.7', reviewCount: 29,
+    desc:'강남에서 가성비 좋은 한우구이를 즐길 수 있는 곳. 직원이 직접 고기를 구워드리고, 방 예약이 가능해 어르신 모시기에 좋습니다.',
+    topTags:['오래 앉아 계심','조용한 식사','주차 가능','넓은 테이블','깨끗한 화장실'],
+    reviews:[
+      { author:'세진맘', emoji:'🥂', date:'2025.01.16', text:'아버지 칠순 기념으로 방 예약했어요. 직원분이 고기도 구워주시고 어르신들 챙겨주셔서 감동이었어요.', tags:['오래 앉아 계심','조용한 식사'] },
+      { author:'유나이', emoji:'🌹', date:'2025.01.07', text:'주차가 편하고 방이 조용해서 부모님이 편하게 드셨어요. 고기도 신선하고 맛있었어요.', tags:['주차 가능','넓은 테이블'] },
+    ],
+    tags:['오래 앉아 계심','조용한 식사','주차 가능','넓은 테이블','깨끗한 화장실'],
+  },
+  {
+    id:8, emoji:'🫙', type:'cafe', category:'카페/베이커리',
+    name:'할머니 손맛 찻집',
+    addr:'서울 종로구 북촌로 56-7',
+    phone:'02-890-1234', hours:'10:00 - 18:00 (월·화 휴무)',
+    score:'4.8', reviewCount: 41,
+    desc:'북촌 한옥마을 안에 자리한 전통 찻집. 쌍화차, 대추차, 모과차 등 전통 음료와 강정·약과 등 전통 다과를 맛볼 수 있어요.',
+    topTags:['조용한 분위기','사진 찍기 좋음','한식 선호','오래 앉아 계심','깨끗한 화장실'],
+    reviews:[
+      { author:'채원이', emoji:'🏮', date:'2025.01.19', text:'어머니가 한복 입고 사진 찍는 걸 너무 좋아하셨어요. 쌍화차가 진짜 맛있고 자리도 조용해서 오래 앉아 이야기했어요.', tags:['사진 찍기 좋음','조용한 분위기'] },
+      { author:'민정맘', emoji:'🍂', date:'2025.01.13', text:'부모님 두 분 다 전통차 좋아하셔서 딱이었어요. 약과도 부드럽고 달지 않아서 좋아하셨어요.', tags:['한식 선호','오래 앉아 계심'] },
+    ],
+    tags:['조용한 분위기','사진 찍기 좋음','한식 선호','오래 앉아 계심','깨끗한 화장실','대중교통 가능'],
+  },
+  {
+    id:9, emoji:'🍣', type:'rest', category:'일식',
+    name:'이치 스시',
+    addr:'서울 용산구 한남동 345-6',
+    phone:'02-901-2345', hours:'12:00 - 21:30 (월요일 휴무)',
+    score:'4.5', reviewCount: 18,
+    desc:'한남동의 조용한 오마카세 스시집. 예약제로 운영되어 대기 없이 편하게 이용 가능하고, 어르신도 드시기 좋은 부드러운 메뉴 위주로 구성돼 있습니다.',
+    topTags:['조용한 식사','계단 없음','오래 앉아 계심','깨끗한 화장실','부드러운 음식'],
+    reviews:[
+      { author:'성훈이', emoji:'🎋', date:'2025.01.14', text:'부모님 결혼기념일 기념으로 갔어요. 조용하고 격식 있는 분위기에 부모님이 너무 좋아하셨어요.', tags:['조용한 식사','오래 앉아 계심'] },
+    ],
+    tags:['조용한 식사','계단 없음','오래 앉아 계심','깨끗한 화장실','부드러운 음식'],
+  },
+  {
+    id:10, emoji:'🫕', type:'rest', category:'한식',
+    name:'두부마을 순두부',
+    addr:'서울 서대문구 홍제동 456-7',
+    phone:'02-012-3456', hours:'08:00 - 21:00 (연중무휴)',
+    score:'4.6', reviewCount: 35,
+    desc:'국산 콩으로 직접 만든 순두부찌개 전문점. 맵기 조절이 가능하고 부드러운 순두부라 치아가 약하신 분도 편하게 드실 수 있어요.',
+    topTags:['맵지 않게','부드러운 음식','계단 없음','한식 선호','주차 가능','깨끗한 화장실'],
+    reviews:[
+      { author:'연희맘', emoji:'🌾', date:'2025.01.17', text:'당뇨 있으신 아버지랑 갔는데 순두부라 부담 없이 드실 수 있었어요. 맵기도 조절해주셔서 좋았어요.', tags:['맵지 않게','부드러운 음식'] },
+      { author:'상민이', emoji:'🌿', date:'2025.01.06', text:'아침 일찍부터 영업해서 오전에 부모님 모시고 가기 좋아요. 가격도 저렴하고 양도 많아요.', tags:['계단 없음','한식 선호'] },
+    ],
+    tags:['맵지 않게','부드러운 음식','계단 없음','한식 선호','주차 가능','깨끗한 화장실'],
+  },
+];
+
+function buildFeed() {
+  // 필터 이름
+  state.filterName = document.getElementById('filter-name-input').value.trim() || '우리 부모님 필터';
+  renderFeed();
+}
+
+function renderFeed() {
+  // 필터바
+  const bar = document.getElementById('filter-bar');
+  bar.innerHTML = '';
+
+  // 편집 버튼
+  const editBtn = document.createElement('div');
+  editBtn.className = 'filter-chip edit-btn';
+  editBtn.innerHTML = '✦ ' + (state.filterName || '필터');
+  editBtn.style.cssText = 'background:var(--white);border:1.5px solid var(--sand);color:var(--warm-brown);cursor:pointer;flex-shrink:0;';
+  editBtn.onclick = openSheet;
+  bar.appendChild(editBtn);
+
+  const must = Object.entries(state.keywords).filter(([,v])=>v==='must').map(([k])=>k);
+  const soft = Object.entries(state.keywords).filter(([,v])=>v==='soft').map(([k])=>k);
+  must.forEach(k => {
+    const c = addChip(bar, k, 'must');
+    c.onclick = () => { state.keywords[k] = 'soft'; renderFeed(); };
+    c.title = '탭해서 변경';
+    c.style.cursor = 'pointer';
+  });
+  soft.forEach(k => {
+    const c = addChip(bar, k, 'soft');
+    c.onclick = () => { delete state.keywords[k]; renderFeed(); };
+    c.title = '탭해서 제거';
+    c.style.cursor = 'pointer';
+  });
+
+  // + 추가 버튼 (아무것도 없거나 추가 유도)
+  const addBtn = document.createElement('div');
+  addBtn.className = 'filter-chip';
+  addBtn.style.cssText = 'background:var(--white);border:1.5px dashed var(--sand);color:var(--muted);cursor:pointer;flex-shrink:0;';
+  addBtn.innerHTML = '+ 조건 추가';
+  addBtn.onclick = openSheet;
+  bar.appendChild(addBtn);
+
+  // 카드
+  const container = document.getElementById('feed-cards');
+  container.innerHTML = '';
+  const allSelected = [...must, ...soft];
+  if (allSelected.length === 0) {
+    PLACES.forEach(p => container.appendChild(buildCard(p, [], [], [])));
+    return;
+  }
+  PLACES.forEach(p => {
+    const hitMust = must.filter(k => p.tags.includes(k));
+    const missMust = must.filter(k => !p.tags.includes(k));
+    const hitSoft = soft.filter(k => p.tags.includes(k));
+    container.appendChild(buildCard(p, hitMust, hitSoft, missMust, missMust.length > 0));
+  });
+}
+
+// ── SHEET ──
+function openSheet() {
+  // 현재 state → sheet에 반영
+  document.getElementById('sheet-name-input').value = state.filterName;
+  document.querySelectorAll('.sh-kw').forEach(el => {
+    const key = el.dataset.key;
+    el.classList.remove('selected','selected-soft');
+    if (state.keywords[key] === 'must') el.classList.add('selected');
+    else if (state.keywords[key] === 'soft') el.classList.add('selected-soft');
+  });
+  document.getElementById('sheet-backdrop').classList.add('visible');
+  document.getElementById('filter-sheet').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheet-backdrop').classList.remove('visible');
+  document.getElementById('filter-sheet').classList.remove('open');
+}
+
+function applySheetFilter() {
+  // 이름
+  state.filterName = document.getElementById('sheet-name-input').value.trim() || '우리 부모님 필터';
+  // 키워드
+  state.keywords = {};
+  document.querySelectorAll('.sh-kw').forEach(el => {
+    const key = el.dataset.key;
+    if (el.classList.contains('selected')) state.keywords[key] = 'must';
+    else if (el.classList.contains('selected-soft')) state.keywords[key] = 'soft';
+  });
+  closeSheet();
+  renderFeed();
+}
+
+// 시트 키워드 토글 — 이벤트 위임으로 한 번만 등록
+document.getElementById('filter-sheet').addEventListener('click', e => {
+  const el = e.target.closest('.sh-kw');
+  if (!el) return;
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    el.classList.add('selected-soft');
+  } else if (el.classList.contains('selected-soft')) {
+    el.classList.remove('selected-soft');
+  } else {
+    el.classList.add('selected');
+  }
+});
+
+function addChip(bar, text, cls) {
+  const c = document.createElement('div');
+  c.className = `filter-chip ${cls}`;
+  c.textContent = text;
+  bar.appendChild(c);
+  return c;
+}
+
+function buildCard(place, hitMust, hitSoft, missMust, partial) {
+  const card = document.createElement('div');
+  card.className = 'place-card';
+
+  let partialHtml = '';
+  if (partial && missMust.length > 0) {
+    const hitAll = [...hitMust, ...hitSoft];
+    const hitText = hitAll.length > 0 ? `<strong>${hitAll.join(', ')}</strong> 조건 만족` : '';
+    const missText = `<strong>${missMust.join(', ')}</strong>은 확인 필요`;
+    partialHtml = `<div class="partial-notice">📌 ${hitText}${hitAll.length>0?', ':''} ${missText}</div>`;
+  }
+
+  const allHit = [...hitMust.map(k=>`<span class="match-tag hit">✓ ${k}</span>`),
+                   ...hitSoft.map(k=>`<span class="match-tag hit-soft">✓ ${k}</span>`),
+                   ...missMust.map(k=>`<span class="match-tag miss">${k}</span>`)].join('');
+
+  const firstReview = place.reviews[0];
+  card.innerHTML = `
+    <div class="place-img ${place.type}" style="font-size:52px;display:flex;align-items:center;justify-content:center;">${place.emoji}</div>
+    <div class="place-body">
+      <div class="place-meta">
+        <div class="place-name">${place.name}</div>
+        <div class="place-score">★ ${place.score}</div>
+      </div>
+      <div class="place-addr">${place.addr}</div>
+      ${allHit ? `<div class="match-bar">${allHit}</div>` : ''}
+      ${partialHtml}
+      <div class="place-review">"${firstReview.text}"</div>
+      <div class="review-author">
+        <div class="review-author-dot">${firstReview.emoji}</div>
+        ${firstReview.author} · 부모님과 방문
+      </div>
+    </div>
+  `;
+  card.style.cursor = 'pointer';
+  card.addEventListener('click', () => goTo(4, place));
+  return card;
+}
+
+
+// ── DETAIL ──
+function buildDetail(place) {
+  document.getElementById('detail-topbar-title').textContent = place.name;
+
+  const tagCounts = {};
+  place.reviews.forEach(r => r.tags.forEach(t => { tagCounts[t] = (tagCounts[t]||0)+1; }));
+  const sortedTags = place.topTags.map(t => ({ tag:t, count: tagCounts[t]||0 }));
+
+  const reviewsHtml = place.reviews.map(r => `
+    <div class="review-card">
+      <div class="review-card-header">
+        <div class="review-card-avatar">${r.emoji}</div>
+        <div class="review-card-meta">
+          <div class="review-card-author">${r.author}</div>
+          <div class="review-card-date">${r.date} · 부모님과 방문</div>
+        </div>
+      </div>
+      <div class="review-card-text">"${r.text}"</div>
+      <div class="review-card-tags">${r.tags.map(t=>`<span class="review-card-tag">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+
+  const tagsHtml = sortedTags.map(({tag, count}) => `
+    <div class="tag-cloud-item">
+      ${tag}
+      ${count > 0 ? `<span class="tag-count">${count}</span>` : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('detail-scroll').innerHTML = `
+    <div class="detail-hero ${place.type}">${place.emoji}</div>
+    <div class="detail-body">
+      <div class="detail-category">${place.category}</div>
+      <div class="detail-name">${place.name}</div>
+      <div class="detail-score-row">
+        <span class="detail-score">★ ${place.score}</span>
+        <span class="detail-review-count">후기 ${place.reviewCount}개</span>
+      </div>
+
+      <div class="detail-info-box">
+        <div class="detail-info-row"><span class="detail-info-icon">📍</span><span>${place.addr}</span></div>
+        <div class="detail-info-row"><span class="detail-info-icon">🕐</span><span>${place.hours}</span></div>
+        <div class="detail-info-row"><span class="detail-info-icon">📞</span><span>${place.phone}</span></div>
+      </div>
+
+      <div class="detail-desc">${place.desc}</div>
+
+      <div class="detail-section-title">🏷 자주 등장한 태그</div>
+      <div class="tag-cloud">${tagsHtml}</div>
+
+      <div class="detail-section-title">💬 후기 ${place.reviews.length}개</div>
+      ${reviewsHtml}
+    </div>
+  `;
+}
+
+// ── MYPAGE ──
+function buildMypage() {
+  // 달력 visited 날짜 툴팁
+  document.querySelectorAll('.cal-day.visited').forEach(el => {
+    el.title = el.dataset.place;
+  });
+}
+
+// ── ADMIN ──
+let adminOpen = false;
+let currentTheme = 1;
+
+function toggleAdmin() {
+  adminOpen = !adminOpen;
+  document.getElementById('admin-panel').style.display = adminOpen ? 'block' : 'none';
+  document.getElementById('admin-toggle').style.transform = adminOpen ? 'rotate(20deg) scale(1.1)' : '';
+}
+
+const THEMES = {
+  1: { primary:'#FF6B6B', secondary:'#4ECDC4', deep:'#1A1A2E', muted:'#9A9AB0', sand:'#EEEEF5', warm:'#3D3D5C' },
+  2: { primary:'#6C63FF', secondary:'#FF9F43', deep:'#1C1C3A', muted:'#8888AA', sand:'#EEEEF5', warm:'#3D3D6C' },
+  3: { primary:'#00C896', secondary:'#FF6BAE', deep:'#0D2B24', muted:'#7A9E90', sand:'#E8F5F1', warm:'#1A4A3A' },
+  4: { primary:'#F7455D', secondary:'#3B82F6', deep:'#1A1A2E', muted:'#9A9AB0', sand:'#EEF2FF', warm:'#2D3561' },
+  5: { primary:'#FF8C42', secondary:'#5C67F2', deep:'#1E1B3A', muted:'#9090B0', sand:'#F0F0FA', warm:'#2E2B5A' },
+};
+
+function applyVars(primary, secondary, deep, muted, sand, warm) {
+  const app = document.getElementById('app');
+  const pl = lighten(primary);
+  const sl = lighten(secondary);
+  app.style.setProperty('--primary', primary);
+  app.style.setProperty('--secondary', secondary);
+  app.style.setProperty('--primary-light', pl);
+  app.style.setProperty('--secondary-light', sl);
+  app.style.setProperty('--terracotta', primary);
+  app.style.setProperty('--sage', secondary);
+  app.style.setProperty('--must', primary);
+  app.style.setProperty('--deep', deep);
+  app.style.setProperty('--muted', muted);
+  app.style.setProperty('--sand', sand);
+  app.style.setProperty('--warm-brown', warm);
+}
+
+function setTheme(n, primary, secondary) {
+  const t = THEMES[n];
+  applyVars(t.primary, t.secondary, t.deep, t.muted, t.sand, t.warm);
+  currentTheme = n;
+  // 버튼 활성 표시
+  document.querySelectorAll('.tbtn').forEach((b,i)=>{
+    b.style.background = (i+1===n) ? t.primary : '#F5F5FA';
+    b.style.color = (i+1===n) ? '#fff' : '#3D3D5C';
+    b.style.borderColor = (i+1===n) ? t.primary : '#E0E0EF';
+  });
+  // 컬러피커 동기화
+  document.getElementById('cp-primary').value = t.primary;
+  document.getElementById('cp-secondary').value = t.secondary;
+  document.getElementById('cp-primary-val').textContent = t.primary;
+  document.getElementById('cp-secondary-val').textContent = t.secondary;
+}
+
+function hexToRgb(hex) {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return {r,g,b};
+}
+function lighten(hex, amount=0.88) {
+  const {r,g,b} = hexToRgb(hex);
+  const lr = Math.round(r + (255-r)*amount);
+  const lg = Math.round(g + (255-g)*amount);
+  const lb = Math.round(b + (255-b)*amount);
+  return '#'+[lr,lg,lb].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+function applyCustom() {
+  const p = document.getElementById('cp-primary').value;
+  const s = document.getElementById('cp-secondary').value;
+  document.getElementById('cp-primary-val').textContent = p;
+  document.getElementById('cp-secondary-val').textContent = s;
+  const t = THEMES[currentTheme];
+  applyVars(p, s, t.deep, t.muted, t.sand, t.warm);
+  // 버튼 비활성화
+  document.querySelectorAll('.tbtn').forEach(b=>{
+    b.style.background='#F5F5FA'; b.style.color='#3D3D5C'; b.style.borderColor='#E0E0EF';
+  });
+}
+
+// 버튼 기본 스타일
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.tbtn').forEach((b,i)=>{
+    b.style.cssText += 'width:100%;padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;border:1.5px solid #E0E0EF;background:#F5F5FA;color:#3D3D5C;font-family:Nunito,sans-serif;text-align:left;transition:all 0.15s;';
+  });
+  setTheme(1,'#FF6B6B','#4ECDC4');
+});
+
+</script>
+</body>
+</html>
